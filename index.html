@@ -23,6 +23,10 @@ h2 small{font-weight:400;font-size:14px;color:var(--mute)}
 .sc .t{display:block;padding:7px 12px 9px;font-weight:700;font-size:14.5px;line-height:1.35}
 .sc .t small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
 .sc[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold)}
+/* 刪除色套 */
+#edset{margin-left:auto;border:1px solid #c9c1b0;background:#fff;color:inherit;border-radius:9px;padding:0 14px;height:36px;font:inherit;font-size:14px;font-weight:400}#edset[aria-pressed=true]{background:var(--main);color:#fff;font-weight:700}h2:has(#edset){display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.sc{position:relative}.sc .rm{position:absolute;right:7px;top:7px;background:#fff;color:#8f3f3f;border-radius:99px;padding:2px 11px;font-size:13px;font-weight:700;box-shadow:0 1px 4px rgba(60,40,30,.3)}
+#um{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:14.5px}#um:not(:empty){margin-top:12px}#um button,.ds2{border:1px solid #c9c1b0;background:#fff;color:inherit;border-radius:9px;padding:0 14px;height:36px}.ds2{width:100%;margin-top:8px}
 /* 新增顏色 */
 .add{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px}
 .add b,.add .f,#msg{grid-column:1/-1}.add input{font:inherit;color:inherit;border:1px solid #c9c1b0;border-radius:9px;padding:4px 10px;height:36px;background:#fff;min-width:0;width:100%}
@@ -87,7 +91,7 @@ dl{margin:4px 0 12px}dt{font-weight:700;font-size:13.5px;color:#7a5b20;margin-to
 </style></head><body>
 <header><div class="w"><h1>個人化色票_公開版</h1><p>先點一套配色，下面會亮出那一套的顏色，也可以在右邊替那一套新增顏色；想從頭配，就按「做一套新的」；或直接從色系裡挑。點顏色就是勾選。</p><button id="ai">複製整份給 AI</button><div id="me"></div></div></header>
 <main class="w">
-<h2>整套配色<small>再點一次就取消</small></h2><div class="sets" id="sets"></div>
+<h2>整套配色<small>再點一次就取消</small><button id="edset" aria-pressed="false">刪除色套</button></h2><div class="sets" id="sets"></div><div id="um" aria-live="polite"></div>
 <h2>色系直排<small id="sub"></small></h2><div class="filters"><div class="fr" id="fu"></div></div>
 <div id="pk" hidden><span id="pt" aria-live="polite"></span><button id="done">完成</button></div><div class="gb"><div class="cols" id="cols"></div><aside class="info" id="info"></aside></div>
 <div id="tail"></div></main>
@@ -239,7 +243,7 @@ const saveZone=()=>{commit();try{localStorage.setItem(KEY+"_zone",JSON.stringify
 function setZone(h,z){Z[h]={z,w:z==="n"?"":why(h)};if(z==="x")D.forEach(c=>c.h===h&&pick.delete(c.i));saveZone()}
 const ZN={n:"留在色卡",k:"留宮察看",x:"打入冷宮"};
 const seg=c=>{const z=zone(c);return`<dt style="margin-top:0">這個顏色要放哪裡</dt><div class="seg">${["n","k","x"].map(k=>`<button data-z="${k}" data-h="${c.h}" aria-pressed="${z===k}">${ZN[k]}</button>`).join("")}</div>${z==="n"?"":`<input id="rs" data-h="${c.h}" maxlength="40" value="${esc(why(c.h))}" placeholder="為什麼？（可不填）" aria-label="原因，可不填">`}`};
-function aiText(){const one=c=>(c.t||c.n)+" "+c.h,list=a=>a.map(one).join("、"),w=c=>one(c)+(why(c.h)?"（"+why(c.h)+"）":""),P=D.filter(c=>pick.has(c.i)),keys=[...MS.map(m=>m.k),...Object.keys(SETS).filter(k=>k!=="other"&&!ownSet(k))].filter(k=>of(k).length),a=["這是我的個人化色票，幫我做設計時請照這份挑色。","規則：先從「整套配色」和「可以用的顏色」挑；「留宮察看」是我還在猶豫的顏色，要用先給我看過；「冷宮」的顏色不要用。"];
+function aiText(){const one=c=>(c.t||c.n)+" "+c.h,list=a=>a.map(one).join("、"),w=c=>one(c)+(why(c.h)?"（"+why(c.h)+"）":""),P=D.filter(c=>pick.has(c.i)),keys=[...MS.map(m=>m.k),...Object.keys(SETS).filter(k=>k!=="other"&&!HID[k]&&!ownSet(k))].filter(k=>of(k).length),a=["這是我的個人化色票，幫我做設計時請照這份挑色。","規則：先從「整套配色」和「可以用的顏色」挑；「留宮察看」是我還在猶豫的顏色，要用先給我看過；「冷宮」的顏色不要用。"];
  if(P.length)a.push("","【這次想用的】",list(P));
  a.push("","【整套配色】",...keys.map(k=>label(k)+(ownSet(k)?"（我自己配的）":"")+"："+list(of(k))));
  a.push("","【可以用的顏色】",...FAM.map(f=>[f,D.filter(c=>c.f===f&&zone(c)==="n").sort(byL)]).filter(g=>g[1].length).map(g=>g[0]+"："+list(g[1])));
@@ -253,6 +257,12 @@ MS.forEach(m=>SETS[m.k]=[esc(m.n)]);
 const ownSet=k=>MS.some(m=>m.k===k),label=k=>{const m=MS.find(m=>m.k===k);return m?m.n:SETS[k][0]};
 const saveSets=()=>{commit();try{localStorage.setItem(KEY+"_sets",JSON.stringify(MS));return true}catch(e){return false}};
 function newSet(){let j=1;while(MS.some(m=>m.n==="我的色套 "+j))j++;const k="u"+Date.now();MS.push({k,n:"我的色套 "+j});SETS[k]=["我的色套 "+j];MSG=saveSets()?"":"這個瀏覽器記不住，關掉前請先把色碼複製下來。";set=k}
+// 刪掉的內建色套記在 HID，顏色還留在色卡；自己做的才會真的刪掉，UN 留著可以復原
+let HID={},editing=false,UN=null;try{const o=JSON.parse(localStorage.getItem(KEY+"_hide")||"{}");for(const k in o)if(SETS[k]&&!ownSet(k)&&k!=="mine")HID[k]=1}catch(e){HID={}}
+const saveHide=()=>{commit();try{localStorage.setItem(KEY+"_hide",JSON.stringify(HID))}catch(e){}};
+function removeSet(k){if(!SETS[k]||k==="mine")return;UN={k,n:label(k)};if(ownSet(k)){UN.m=MS.find(m=>m.k===k);UN.c=MY.filter(m=>m.s===k);dropSet(k)}else{HID[k]=1;saveHide();if(set===k)set=""}}
+function undoSet(){const x=UN;UN=null;if(!x)return;if(x.m){if(!ownSet(x.k)){MS.push(x.m);SETS[x.k]=[esc(x.m.n)]}x.c.forEach(m=>{if(!MY.some(y=>y.s===m.s&&y.h===m.h))MY.push(m)});save();saveSets();sync()}else{delete HID[x.k];saveHide()}set=x.k}
+function drawUm(){const n=Object.keys(HID).length;$("edset").textContent=editing?"完成":"刪除色套";$("edset").setAttribute("aria-pressed",editing);$("um").innerHTML=(UN?`<span>已刪除「${esc(UN.n)}」${UN.m?"":"，顏色還留在下面的色系裡"}</span><button id="undo">復原</button>`:editing?"<span>點哪一套，就刪掉哪一套；刪錯可以復原。</span>":"")+(n&&(editing||UN)?`<button id="unall">把刪掉的內建色套全部放回來（${n} 套）</button>`:"")}
 function dropSet(k){MY=MY.filter(m=>m.s!==k);MS=MS.filter(m=>m.k!==k);delete SETS[k];save();saveSets();sync();set="";cur=D.find(c=>c.n==="土黃")}
 // 沒填色名時看顏色取名：深淺＋霧或亮＋顏色，例如「淺霧藍」
 function autoName(h){const [L,A,B]=lab(h),C=Math.hypot(A,B),u=(Math.atan2(B,A)*180/Math.PI+360)%360;let n;
@@ -295,28 +305,28 @@ const chip=c=>`<button class="chip${on(c)}" ${at(c)} style="${paint(c)}">${T}<b>
 const setBox=k=>{const g=of(k),all=g.every(c=>pick.has(c.i));return`<div class="chips">${g.map(chip).join("")}</div>${g.length>1?`<button class="all" data-all="${k}">${all?"取消整套":"整套勾選"}</button>`:""}`};
 function info(){
  if(set&&ownSet(set)){const g=of(set);return`<div class="sw" style="${paint({h:g.length?g[0].h:"#DFE6EC"})}"><b id="sh">${SETS[set][0]}</b></div><div class="bd"><div class="own"><label for="sn">這一套的名字</label><input id="sn" maxlength="14" value="${esc(label(set))}"></div>${g.length?setBox(set):`<p style="margin:0">還沒有顏色。自己調一個，或按「從現有色卡挑」。</p>`}<div class="two"><button id="cpset"${g.length?"":" disabled"}>複製這一套</button><button id="delset">刪除這一套</button></div>${form()}</div>`}
- if(set){const s=SETS[set];return`<div class="sw" style="${paint({h:s[2]})}"><b>${s[0]}</b></div><div class="bd"><p class="ds">${s[1]}</p>${setBox(set)}${form()}</div>`}
- const c=cur,s=SETS[c.s],own=c.s!=="other"&&c.v!=="m";
+ if(set){const s=SETS[set];return`<div class="sw" style="${paint({h:s[2]})}"><b>${s[0]}</b></div><div class="bd"><p class="ds">${s[1]}</p>${setBox(set)}${set==="mine"?"":`<button id="delset" class="ds2">刪除這一套</button>`}${form()}</div>`}
+ const c=cur,s=SETS[c.s],own=c.s!=="other"&&!HID[c.s]&&c.v!=="m";
  return`<div class="sw" style="${paint(c)}"><b>${c.n}</b><span class="code">${c.h}</span></div><div class="bd">${seg(c)}<dl>${c.x?`<dt>什麼時候、在哪裡看到</dt><dd>${c.x}</dd>`:""}${c.u.length?`<dt>適合用途</dt><dd>${c.u.join("、")}</dd>`:""}</dl>${MY.filter(m=>m.h===c.h).map(m=>`<button class="del" data-del="${m.h}" data-from="${m.s}">從「${SETS[m.s][0]}」移除</button>`).join("")}${own&&of(c.s).length>1?`<dt style="margin:0 0 6px">同一套的顏色：${s[0]}</dt>${setBox(c.s)}`:""}</div>`}
 // ===== 跟著信箱同步 =====
-// LOG 記每一項最後改的時間：c|色套|色碼、s|色套、z|色碼；v 是 null 代表已刪除
+// LOG 記每一項最後改的時間：c|色套|色碼、s|色套、z|色碼、h|刪掉的內建色套；v 是 null 代表已刪除
 const API="https://script.google.com/macros/s/AKfycbwSp1tCjBktbNpD9Nq1GoT4R9gqWBjAnhQs7VsSV_qrDBmMAX7iz-KW0A4gQZNgqx4h/exec",CID="679261843522-nggom4bic002odlj7es6mdqmhf1a3hhc.apps.googleusercontent.com",say2=m=>{note=m;drawMe()};
 let LOG={},ME=null,dirty=false,busy=false,timer=0,last=0,note="";
 try{LOG=JSON.parse(localStorage.getItem(KEY+"_log")||"{}")||{}}catch(e){LOG={}}
 try{ME=JSON.parse(localStorage.getItem(KEY+"_me")||"null")}catch(e){ME=null}
 if(ME&&!ME.key){ME=null;note="登入方式改成 Google 帳號了，請重新登入一次；這台裝置上的顏色都還在。"}
 const put2=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
-function flat(){const o={};MS.forEach(m=>o["s|"+m.k]={n:m.n});MY.forEach(m=>o["c|"+m.s+"|"+m.h]={n:m.n,w:m.w||"",d:m.d||""});for(const h in Z)o["z|"+h]={z:Z[h].z,w:Z[h].w};return o}
+function flat(){const o={};MS.forEach(m=>o["s|"+m.k]={n:m.n});MY.forEach(m=>o["c|"+m.s+"|"+m.h]={n:m.n,w:m.w||"",d:m.d||""});for(const h in Z)o["z|"+h]={z:Z[h].z,w:Z[h].w};for(const k in HID)o["h|"+k]={h:1};return o}
 function commit(){const o=flat(),now=Date.now();let ch=false;const mark=(k,v)=>{LOG[k]={t:Math.max(now,LOG[k]?LOG[k].t+1:0),v};ch=true};
  for(const k in o)if(!LOG[k]||JSON.stringify(LOG[k].v)!==JSON.stringify(o[k]))mark(k,o[k]);
  for(const k in LOG)if(!o[k]&&LOG[k].v)mark(k,null);
  if(ch){put2("_log",LOG);dirty=true;if(ME){clearTimeout(timer);timer=setTimeout(push,1200)}}}
 // 把 LOG 的內容放回畫面
-function apply(){const h=cur.h;MS.forEach(m=>delete SETS[m.k]);MS=[];MY=[];Z={};
- Object.keys(LOG).sort((a,b)=>LOG[a].t-LOG[b].t).forEach(k=>{const v=LOG[k].v,p=k.split("|");if(!v)return;if(p[0]==="s")MS.push({k:p[1],n:v.n});else if(p[0]==="z")Z[p[1]]={z:v.z,w:v.w};else MY.push({s:p[1],h:p[2],n:v.n,w:v.w,d:v.d})});
+function apply(){const h=cur.h;MS.forEach(m=>delete SETS[m.k]);MS=[];MY=[];Z={};HID={};
+ Object.keys(LOG).sort((a,b)=>LOG[a].t-LOG[b].t).forEach(k=>{const v=LOG[k].v,p=k.split("|");if(!v)return;if(p[0]==="s")MS.push({k:p[1],n:v.n});else if(p[0]==="z")Z[p[1]]={z:v.z,w:v.w};else if(p[0]==="h"){if(SETS[p[1]])HID[p[1]]=1}else MY.push({s:p[1],h:p[2],n:v.n,w:v.w,d:v.d})});
  MS.sort((a,b)=>a.k.slice(1)-b.k.slice(1));MS.forEach(m=>SETS[m.k]=[esc(m.n)]);
  MY=MY.filter(m=>SETS[m.s]&&!D.slice(0,BASE).some(c=>c.h===m.h&&(c.s===m.s||(ALSO[c.h]||[]).includes(m.s))));
- put2("",MY);put2("_sets",MS);put2("_zone",Z);put2("_log",LOG);sync();D.forEach(c=>zone(c)==="x"&&pick.delete(c.i));
+ put2("",MY);put2("_sets",MS);put2("_zone",Z);put2("_hide",HID);put2("_log",LOG);if(HID[set])set="";sync();D.forEach(c=>zone(c)==="x"&&pick.delete(c.i));
  cur=D.find(c=>c.h===h)||D.find(c=>c.n==="土黃");if(set&&!SETS[set]){set="";picking=false}draw()}
 const typing=()=>{const a=document.activeElement;return a&&a.tagName==="INPUT"&&a.closest("#info")};
 // 收到雲端的資料：同一項以最後改的為準。正在打字就先等一下
@@ -345,8 +355,8 @@ function drawMe(){const m=$("me");if(!API||!CID){m.hidden=true;return}
  if(!ME&&!INAPP){if(gs===2)google.accounts.id.renderButton($("gb"),{theme:"outline",size:"large",text:"signin_with",shape:"rectangular",locale:"zh_TW"});else gready()}}
 document.addEventListener("visibilitychange",()=>{if(!ME)return;if(document.hidden){if(dirty&&!busy)send({a:"sync",key:ME.key,log:LOG},true).catch(()=>{})}else if(dirty||Date.now()-last>15000)push()});
 addEventListener("online",()=>{if(gs===3){gs=0;note="";drawMe()}if(ME)push()});
-function draw(){
- $("sets").innerHTML=[...MS.map(m=>m.k),"mine",...Object.keys(SETS).filter(k=>k!=="mine"&&!ownSet(k))].filter(k=>k!=="other"&&(ownSet(k)||of(k).length)).map(k=>`<button class="sc" data-set="${k}" aria-pressed="${set===k}"><span class="bar">${of(k).map(c=>`<i style="background:${c.h}"></i>`).join("")}</span><span class="t"><span class="nm">${SETS[k][0]}</span><small>${of(k).length} 色</small></span></button>`).join("")+`<button class="sc new" id="newset">＋ 做一套新的</button>`;
+function draw(){drawUm();
+ $("sets").innerHTML=[...MS.map(m=>m.k),"mine",...Object.keys(SETS).filter(k=>k!=="mine"&&!ownSet(k))].filter(k=>k!=="other"&&!HID[k]&&(ownSet(k)||of(k).length)).map(k=>`<button class="sc" data-set="${k}" aria-pressed="${set===k}">${editing&&k!=="mine"?`<span class="rm">✕ 刪除</span>`:""}<span class="bar">${of(k).map(c=>`<i style="background:${c.h}"></i>`).join("")}</span><span class="t"><span class="nm">${SETS[k][0]}</span><small>${of(k).length} 色</small></span></button>`).join("")+`<button class="sc new" id="newset">＋ 做一套新的</button>`;
  $("fu").innerHTML=`<b>用途</b><button data-u="" aria-pressed="${!use}">全部</button>`+USE.map(x=>`<button data-u="${x}" aria-pressed="${use===x}">${x}</button>`).join("");
  $("pk").hidden=!picking;if(picking)$("pt").textContent=(MSG?MSG+"　":"")+"正在替「"+label(set)+"」挑顏色：點一下加入，再點一次拿掉。";
  const hit=c=>(picking||!set||inSet(c,set))&&(!use||c.u.includes(use)),L=D.filter(c=>zone(c)==="n");
@@ -369,7 +379,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(d.z){setZone(d.h,d.z);return draw()}
  if(b.id==="newset"){picking=false;newSet();draw();$("info").scrollIntoView({block:"nearest"});$("sn").focus({preventScroll:true});$("sn").select();return}
  if(b.id==="cpset"){put(label(set)+"\n"+of(set).map(c=>(c.t||c.n)+" "+c.h).join("\n")).then(ok=>say(ok?"已複製這一套，可以貼上了。":"複製失敗，請再按一次。"));return}
- if(b.id==="delset"){if(!d.sure){d.sure=1;b.textContent="再按一次就刪掉";return}picking=false;MSG="";dropSet(set);return draw()}
+ if(b.id==="delset"){picking=false;MSG="";removeSet(set);draw();$("um").scrollIntoView({block:"nearest"});return}
+ if(b.id==="edset"){editing=!editing;UN=null;picking=false;return draw()}
+ if(b.id==="undo"){undoSet();return draw()}
+ if(b.id==="unall"){HID={};UN=null;saveHide();return draw()}
+ if(editing&&d.set){picking=false;MSG="";removeSet(d.set);return draw()}
  if(b.id==="pickon"){picking=true;MSG="";draw();$(innerWidth<=1100?"cols":"fu").scrollIntoView({block:"start"});return}
  if(b.id==="done"){picking=false;MSG="";draw();$("info").scrollIntoView({block:"nearest"});return}
  if(picking&&d.i&&!b.closest(".dots")){MSG=toggle(D[+d.i]);return draw()}
