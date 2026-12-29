@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>喜好色表</title>
+<style>
+:root{--main:#2e4466;--gold:#a8874a;--ink:#2e4466;--mute:#66604f;--line:#e2dccf;--paper:#fbfaf7;--bg:#f1ede5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:15px;line-height:1.6;padding-bottom:110px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:1340px;margin:auto;padding:0 28px}
+header{background:var(--main);color:#fff;padding:24px 0 20px}
+h1{font-size:28px;margin:0;letter-spacing:.06em}
+header p{margin:4px 0 0;color:#dfe6ec}
+h2{font-size:20px;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--gold);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-weight:400;font-size:14px;color:var(--mute)}
+.code{font-family:Consolas,"Microsoft JhengHei",monospace;font-size:14px}
+/* 整套配色 */
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sc{border:0;background:#fff;border-radius:12px;overflow:hidden;padding:0;text-align:left;box-shadow:0 2px 8px rgba(80,70,50,.12)}
+.sc .bar{display:flex;height:46px}.sc .bar i{flex:1}
+.sc .t{display:block;padding:7px 12px 9px;font-weight:700;font-size:14.5px;line-height:1.35}
+.sc .t small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.sc[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold)}
+/* 新增顏色 */
+.add{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px}
+.add b,.add .f,#msg{grid-column:1/-1}.add input{font:inherit;color:inherit;border:1px solid #c9c1b0;border-radius:9px;padding:4px 10px;height:36px;background:#fff;min-width:0;width:100%}
+.add input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.add input[type=color]{padding:3px;cursor:pointer}
+.add button,.del{border:1px solid #c9c1b0;background:#fff;border-radius:9px;padding:0 12px;height:36px}
+.add #add{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.del{margin:0 0 10px;display:block}
+#msg{margin:0;font-size:14px;color:#6e2233}#msg:empty{display:none}#pk{position:sticky;top:0;z-index:6;display:flex;gap:14px;align-items:center;background:#f1e3cc;color:#5a3c10;border-radius:0 0 12px 12px;padding:9px 16px;margin-bottom:12px;font-weight:700;box-shadow:0 3px 10px rgba(80,70,50,.18)}
+#pk[hidden]{display:none}#cols{scroll-margin-top:90px}#pk span{flex:1}#pk button{border:0;background:var(--main);color:#fff;border-radius:9px;padding:6px 20px;white-space:nowrap}
+/* 篩選 */
+.filters{display:flex;gap:6px 26px;flex-wrap:wrap;margin:0 0 14px}
+.fr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fr button{border:1px solid #c9c1b0;background:#fff;border-radius:99px;padding:2px 13px;font-size:14px}
+.fr button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+/* 色系直排 */
+.gb{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}
+.cols h3{margin:0 0 6px;text-align:center;font-size:16px}
+.st{position:relative;display:block;width:100%;border:0;padding:8px 10px;min-height:56px;text-align:left;line-height:1.35;transition:opacity .15s}
+.st b{display:block;font-size:14px}.st .code,.chip .code{font-size:12.5px;font-weight:700}
+.grp{margin-bottom:14px}.grp h4{margin:0 0 4px 2px;font-size:13.5px;font-weight:400;color:#5b5648}.grp .st:first-of-type{border-radius:12px 12px 0 0}.grp .st:last-of-type{border-radius:0 0 12px 12px}.grp .st:only-of-type{border-radius:12px}
+.dim{opacity:.16}
+.on{box-shadow:0 0 0 3px var(--gold);z-index:2}
+.st.on{border-radius:8px}
+.tick{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--main);font-weight:700;font-size:12px;display:none;place-items:center;line-height:1}
+.on .tick{display:grid}
+/* 右側說明 */
+.info{position:sticky;top:16px;max-height:calc(100vh - 110px);background:#fff;border-radius:14px;overflow:auto;box-shadow:0 2px 10px rgba(80,70,50,.14)}
+.info .sw{padding:20px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.3}
+.info .sw b{font-size:22px}
+.info .bd{padding:12px 20px 20px}
+dl{margin:4px 0 12px}dt{font-weight:700;font-size:13.5px;color:#7a5b20;margin-top:8px}dd{margin:0}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.chip{position:relative;border:0;border-radius:9px;min-height:58px;padding:7px 8px;text-align:left;line-height:1.3}
+.chip b{display:block;font-size:13px}.chip .code{font-size:11.5px}
+.all{margin-top:12px;width:100%;border:1px solid var(--main);background:#fff;border-radius:10px;padding:7px;font-weight:700}
+.ds{margin:2px 0 12px}
+/* 已選 */
+.tray{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--gold);box-shadow:0 -4px 16px rgba(80,70,50,.16);z-index:9}
+.tray .w{display:flex;gap:14px;align-items:center;padding-top:12px;padding-bottom:12px}
+.dots{display:flex;gap:5px;flex:1;overflow-x:auto;padding:3px}
+.dots button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #cfc6b4;padding:0}
+.tray .go{border:0;background:var(--main);color:#fff;border-radius:10px;padding:9px 22px;font-weight:700;white-space:nowrap}
+.tray .cl{border:1px solid #c9c1b0;background:#fff;border-radius:10px;padding:8px 16px;white-space:nowrap}
+.tray button:disabled{opacity:.45;cursor:default}
+@media(max-width:1100px){.sets{grid-template-columns:repeat(4,minmax(0,1fr))}.gb{grid-template-columns:minmax(0,1fr) 280px;gap:16px}.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.w{padding:0 14px}.sets{display:flex;overflow-x:auto;padding:4px 4px 8px}.sc{flex:0 0 150px}.gb{grid-template-columns:minmax(0,1fr)}.info{position:static;order:-1;max-height:none}.cols{grid-template-columns:repeat(3,minmax(0,1fr))}.tray .w{gap:8px}.dots{display:none}#cnt{flex:1}.tray .go{padding:9px 14px}}
+</style></head><body>
+<header><div class="w"><h1>喜好色表</h1><p>先點一套配色，下面會亮出那一套的顏色，也可以在右邊替那一套新增顏色；或直接從色系裡挑。點顏色就是勾選。</p></div></header>
+<main class="w">
+<h2>整套配色<small>再點一次就取消</small></h2><div class="sets" id="sets"></div>
+<h2>色系直排<small id="sub"></small></h2><div class="filters"><div class="fr" id="fu"></div></div>
+<div id="pk" hidden><span id="pt" aria-live="polite"></span><button id="done">完成</button></div><div class="gb"><div class="cols" id="cols"></div><aside class="info" id="info"></aside></div>
+</main>
+<div class="tray"><div class="w"><b id="cnt" aria-live="polite"></b><div class="dots" id="dots"></div><button class="cl" id="cl">清除</button><button class="go" id="go">複製色名與色碼</button></div></div>
+<script>
+// 每一套配色：名稱、適合用在哪裡、示範標題底色
+const SETS={
+ wheel:["繽紛 18 色","顏色多又和諧，適合圖表、分類、標籤","#3F6655"],
+ param:["粉彩表格","深淺平均、黑字好讀，適合表格分組","#C5D6CB"],
+ over:["素雅深藍","深藍配暖金，適合總覽頁和報告","#2E4466"],
+ deck:["深藍配金","穩重俐落，適合簡報","#1B3A5C"],
+ dxf:["同色酒紅","一深一淺，適合標題和重點","#6E2233"],
+ log:["暖陶漸層","前三色可以做漸層標題，其他用來點綴","#A8736A"],
+ guide:["霧松綠","深綠標題配很淺的底色，適合說明頁","#4F6A5D"],
+ page:["莫蘭迪五色","低飽和、不刺眼，適合分類標題","#7F97AD"],
+ farm:["柔和四季","柔和又容易分辨，適合查詢表","#C9D8C0"],
+ group:["莫蘭迪深淺","每個色系一深一淺，適合標題配卡片","#7F9477"],
+ bird:["可愛嫩色","明亮活潑，適合小圖示和可愛小物","#FFC59E"],
+ other:["其他顏色","","#F5E5E8"]
+};
+// 色名|色碼|色系|哪一套|用途
+const RAW=`櫻粉|E8BFBD|紅粉|wheel|卡片,圖表
+玫瑰紅|C98A8A|紅粉|wheel|圖表,標籤
+酒紅（柔）|8F4F54|紅粉|wheel|圖表,標題
+杏桃|F3CDAF|橙|wheel|卡片,圖表
+蜜橘|D99A6C|橙|wheel|圖表,標籤
+磚橙|A5633A|橙|wheel|圖表,標題
+奶油黃|EFDFAE|黃金|wheel|卡片,圖表
+土黃|D9BC8C|黃金|wheel|圖表,標籤
+琥珀黃|BC9240|黃金|wheel|圖表,點綴
+淺綠|D3E3C3|綠|wheel|卡片,圖表
+薄荷|B4DBD1|綠|wheel|卡片,圖表
+墨綠|3F6655|綠|wheel|標題,圖表
+天霧藍|BFD3E6|藍|wheel|卡片,圖表
+灰藍|86A5C8|藍|wheel|圖表,標籤
+丹寧藍|4F73A3|藍|wheel|圖表,標題
+淺藤紫|D6CAE6|紫|wheel|卡片,圖表
+薰衣草|A793C6|紫|wheel|圖表,標籤
+梅子紫|7D5A7E|紫|wheel|圖表,標題
+淡玫瑰紅|DCB3B3|紅粉|param|表格,卡片
+灰藍淡化|B0C4DB|藍|param|表格,卡片
+墨綠淡化|C5D6CB|綠|param|表格,卡片
+青瓷綠|BFDDD4|綠|param|表格,卡片
+紳士藍|2E4466|藍|over|標題,文字
+暖金|A8874A|黃金|over|點綴
+白紙|FBFAF7|中性|over|底色
+深藍|1B3A5C|藍|deck|標題,文字
+墨藍|12293F|藍|deck|標題,文字
+金|C8952B|黃金|deck|點綴
+淺灰藍|F2F5F8|中性|deck|底色,卡片
+酒紅|6E2233|紅粉|dxf|標題,點綴
+淺酒粉|F5E5E8|紅粉|dxf|底色,標籤
+深陶土|7F524B|紅粉|log|標題
+陶土|A8736A|紅粉|log|標題,點綴
+淺陶土|C99A90|紅粉|log|標籤,標題
+灰松綠|8A9A8F|綠|log|標題,標籤
+淡金|F2D58E|黃金|log|點綴
+麥金|E0B04F|黃金|log|點綴
+亮橘|EC8A3A|橙|log|點綴
+赤橘|C95A2A|橙|log|點綴
+墨松綠|4F6A5D|綠|guide|標題
+松綠|6A8778|綠|guide|標題
+霧松綠|8AA996|綠|guide|標題,標籤
+淡霧松綠|E3ECE6|綠|guide|底色,卡片
+灰藍底|DFE6EC|藍|guide|標籤,底色
+奶茶米黃|F1E3CC|黃金|guide|標籤,底色
+灰紫底|E6E1EE|紫|guide|標籤,底色
+淡藕荷|EFE6E8|紅粉|guide|底色,卡片
+淺暖灰|ECEBE8|中性|guide|底色,卡片
+莫蘭迪藍|7F97AD|藍|page|標題,標籤
+莫蘭迪綠|8FA695|綠|page|標題,標籤
+莫蘭迪粉|B8908B|紅粉|page|標題,標籤
+沙金|C9A45C|黃金|page|標題,點綴
+莫蘭迪紫|9A95B5|紫|page|標題,標籤
+春綠|C9D8C0|綠|farm|標籤,卡片
+夏黃|EAD7A6|黃金|farm|標籤,卡片
+秋橘|E3C0AE|橙|farm|標籤,卡片
+冬藍|C3CFDC|藍|farm|標籤,卡片
+淡玫瑰|DCC3C8|紅粉|farm|標籤,卡片
+淡丁香|CFC6DC|紫|farm|標籤,卡片
+湖水薄荷|BCD6CF|綠|farm|標籤,卡片
+鼠尾草|A8B5A0|綠|group|標籤,卡片
+深鼠尾草|7F9477|綠|group|標題,標籤
+豆沙粉|DCB8B0|紅粉|group|標籤,卡片
+深豆沙|B98A82|紅粉|group|標題,標籤
+煙藍|A9B7C3|藍|group|標籤,卡片
+深煙藍|7B8F9E|藍|group|標題,標籤
+煙紫|C9BFD2|紫|group|標籤,卡片
+深煙紫|8F7F9C|紫|group|標題,標籤
+淺芥黃|E3D3B0|黃金|group|標籤,卡片
+深芥黃|A88F5C|黃金|group|標題,標籤
+嫩橘|FFC59E|橙|bird|可愛小物,表格
+嫩綠|BFE3B4|綠|bird|可愛小物
+嫩粉|F9C6D3|紅粉|bird|可愛小物
+嫩藍|B9DCF2|藍|bird|可愛小物
+嫩紫|D7C6F0|紫|bird|可愛小物
+焦橘|93451E|橙|other|標題,點綴
+藕粉|E0C6D8|紅粉|other|表格,卡片
+淡赤橘|E8A37A|橙|other|表格,卡片
+杏橘|F0D0BA|橙|other|表格,卡片
+深墨綠|355A43|綠|other|標題
+深酒紅|6E2636|紅粉|other|標題
+深藕粉|9C5F6B|紅粉|other|標題
+亮焦橘|A24A1F|橙|other|標題
+深芥黃褐|86661C|黃金|other|標題
+黛青|2B6064|綠|other|標題
+深梅紫|5C3D6C|紫|other|標題
+陶橘|C9773F|橙|other|點綴
+磚紅|B5655F|紅粉|other|點綴
+莓紅|8E3B46|紅粉|other|點綴
+嫩黃|FFE7A0|黃金|other|可愛小物
+灰粉底|EFDCD7|紅粉|other|標籤,底色
+霧鋼藍|5F7A92|藍|other|標題
+霧草綠|6B8A73|綠|other|標題
+霧玫紅|9B6E69|紅粉|other|標題
+霧藍|C8DBEF|藍|other|卡片
+亮金|FFD25A|黃金|other|點綴,圖表
+珊瑚橘|E07A52|橙|other|標籤,圖表
+深海藍|466484|藍|other|標題,標籤`;
+// 同時屬於別套的顏色：色碼 → 套
+const ALSO={"#FFC59E":["param"]};
+SETS.mine=["我新增的","自己加的顏色","#F1E3CC"];
+const FAM=["紅粉","橙","黃金","綠","藍","紫","中性"],USE=["標題","文字","底色","卡片","標籤","表格","圖表","點綴","可愛小物"];
+const D=RAW.split("\n").map((l,i)=>{const[n,h,f,s,u]=l.split("|");return{i,n,h:"#"+h,f,s,u:u?u.split(","):[]}});
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const lum=h=>{const c=rgb(h).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+// 深色配白字；淺色配同色系深字
+function ink(h){if(con("#FFFFFF",h)>=3.1||h==="#BC9240")return"#FFFFFF";let best="#FFFFFF";for(let k=.5;k>=.1;k-=.02){const c="#"+rgb(h).map(x=>Math.round(x*k*255).toString(16).padStart(2,"0")).join("");if(con(c,h)>=5)return c;if(con(c,h)>con(best,h))best=c}return best}
+const paint=c=>`background:${c.h};color:${ink(c.h)}`;
+const $=id=>document.getElementById(id),pick=new Set();
+let picking=false,set="",use="",cur=D.find(c=>c.n==="土黃");
+// 自己新增的顏色只記在這個瀏覽器裡
+const KEY="color-table-mine",BASE=D.length,esc=s=>String(s).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+let MSG="",MY=[];try{MY=JSON.parse(localStorage.getItem(KEY)||"[]").map(m=>({...m,d:String(m.d||"").replace(/-/g,"/"),s:SETS[m.s]?m.s:"mine"})).filter(m=>/^#[0-9A-F]{6}$/.test(m.h)&&!D.some(c=>c.h===m.h&&(c.s===m.s||m.s==="mine"||(ALSO[c.h]||[]).includes(m.s))))}catch(e){MY=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(MY));return true}catch(e){return false}};function famOf(h){const c=rgb(h),a=Math.max(...c),b=Math.min(...c),d=a-b,l=(a+b)/2,s=d?d/(1-Math.abs(2*l-1)):0;if(d<.03||s<.07)return"中性";let u=a===c[0]?((c[1]-c[2])/d+6)%6:a===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;u*=60;return u<13||u>=320?"紅粉":u<34?"橙":u<68?"黃金":u<175?"綠":u<255?"藍":"紫"}
+function sync(){const k=D.filter(c=>pick.has(c.i)).map(c=>c.h);D.length=BASE;D.forEach(c=>c.also=[...(ALSO[c.h]||[])]);
+ MY.forEach(m=>{const o=D.find(c=>c.h===m.h);if(o)o.also.push(m.s);else D.push({i:D.length,t:m.n,n:esc(m.n),h:m.h,f:famOf(m.h),s:m.s,v:"m",u:[],also:[],x:esc(m.d+"　加進「"+SETS[m.s][0]+"」"+(m.w?"。"+m.w:""))})});
+ pick.clear();D.forEach(c=>k.includes(c.h)&&pick.add(c.i))}const today=()=>{const t=new Date();return[t.getFullYear(),t.getMonth()+1,t.getDate()].map(x=>String(x).padStart(2,"0")).join("/")};
+// 從現有色卡挑：點一下加入這一套，再點一次拿掉
+function toggle(c){const n=c.t||c.n,j=MY.findIndex(m=>m.h===c.h&&m.s===set);if(j>=0)MY.splice(j,1);else if(inSet(c,set))return"「"+n+"」原本就在這一套，不能拿掉。";else MY.push({s:set,n,h:c.h,w:"從現有色卡挑的",d:today()});const ok=save();sync();return(j>=0?"已拿掉":"已加入")+"「"+n+"」。"+(ok?"":"這個瀏覽器記不住，關掉前請先複製下來。")}
+function addMine(){let h=$("hx").value.trim().toUpperCase();if(h[0]!=="#")h="#"+h;if(!/^#[0-9A-F]{6}$/.test(h))return"色碼要像 #D9BC8C 這樣，# 後面六個字。";
+ const o=D.find(c=>c.h===h);if(o&&inSet(o,set))return"這一套已經有這個顏色了，叫「"+(o.t||o.n)+"」。";
+ const d=today();let j=MY.length+1;while(MY.some(m=>m.n==="新色 "+j))j++;MY.push({s:set,n:$("nm").value.trim()||(o?o.t||o.n:"新色 "+j),h,w:$("wh").value.trim(),d});const ok=save();sync();
+ return ok?"已加入「"+MY[MY.length-1].n+"」。只會存在這個瀏覽器，要帶走請按「複製我新增的顏色」。":"已加入，但這個瀏覽器記不住，關掉前請先按「複製我新增的顏色」。"}
+const say=m=>{MSG=m;if($("msg"))$("msg").textContent=m};
+const form=()=>`<div class="add"><b>在這一套新增顏色</b><input type="color" id="cp" value="#d9bc8c" aria-label="選顏色"><input id="hx" value="#D9BC8C" maxlength="7" aria-label="色碼" aria-describedby="msg"><input id="nm" maxlength="12" placeholder="色名" aria-label="色名，可不填"><input class="f" id="wh" maxlength="60" placeholder="在哪裡看到（可不填）" aria-label="在哪裡看到，可不填">${"EyeDropper" in window?'<button class="f" id="eye">從螢幕吸色</button>':""}<button class="f" id="add">加入這一套</button><button class="f" id="pickon">從現有色卡挑</button>${MY.length?'<button class="f" id="cpm">複製我新增的顏色</button>':""}<p id="msg" aria-live="polite">${esc(MSG)}</p></div>`;
+const inSet=(c,k)=>c.s===k||(c.also||[]).includes(k);
+// 相似色分組：每個色系再分幾組，組內由淺到深；新加的顏色自動歸到最接近的那一組
+const GRP={"紅粉":[["粉","淺酒粉 淡藕荷 嫩粉 藕粉 淡玫瑰 深藕粉"],["玫瑰到酒紅","櫻粉 淡玫瑰紅 玫瑰紅 磚紅 酒紅（柔） 莓紅 深酒紅 酒紅"],["豆沙到陶土","灰粉底 豆沙粉 淺陶土 莫蘭迪粉 深豆沙 陶土 霧玫紅 深陶土"]],
+"橙":[["杏色","杏橘 杏桃 秋橘"],["亮橘到赤橘","嫩橘 淡赤橘 珊瑚橘 亮橘 陶橘 赤橘"],["蜜橘到焦橘","蜜橘 磚橙 亮焦橘 焦橘"]],
+"黃金":[["米黃到土黃","奶茶米黃 奶油黃 夏黃 淺芥黃 土黃 深芥黃"],["亮黃到金","嫩黃 淡金 亮金 麥金 沙金 金 琥珀黃 暖金 深芥黃褐"]],
+"綠":[["青綠","青瓷綠 薄荷 湖水薄荷 黛青"],["草綠","淺綠 嫩綠 春綠 鼠尾草 深鼠尾草"],["松綠到墨綠","淡霧松綠 墨綠淡化 霧松綠 莫蘭迪綠 灰松綠 霧草綠 松綠 墨松綠 墨綠 深墨綠"]],
+"藍":[["灰調藍","灰藍底 冬藍 煙藍 莫蘭迪藍 深煙藍 霧鋼藍"],["清亮到深藍","嫩藍 霧藍 天霧藍 灰藍淡化 灰藍 丹寧藍 深海藍 紳士藍 深藍 墨藍"]],
+"紫":[["藤紫","淺藤紫 嫩紫 薰衣草"],["灰紫到梅紫","灰紫底 淡丁香 煙紫 莫蘭迪紫 深煙紫 梅子紫 深梅紫"]],
+"中性":[["白與灰","白紙 淺灰藍 淺暖灰"]]};
+const G0={};for(const f in GRP)GRP[f].forEach((g,j)=>g[1].split(" ").forEach(n=>G0[f+n]=j));
+const lab=h=>{const [r,g,b]=rgb(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),k=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=k((.4124*r+.3576*g+.1805*b)/.95047),y=k(.2126*r+.7152*g+.0722*b),z=k((.0193*r+.1192*g+.9505*b)/1.08883);return[116*y-16,500*(x-y),200*(y-z)]};
+const grpOf=c=>{if(c.i<BASE&&G0[c.f+c.n]!=null)return G0[c.f+c.n];const a=lab(c.h);let m=1e9,j=0;D.slice(0,BASE).forEach(o=>{const g=G0[o.f+o.n];if(o.f!==c.f||g==null)return;const b=lab(o.h),d=((a[0]-b[0])/2)**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<m){m=d;j=g}});return j};
+const byL=(a,b)=>lum(b.h)-lum(a.h),of=k=>D.filter(c=>inSet(c,k));
+const sel=c=>picking?inSet(c,set):pick.has(c.i),on=c=>sel(c)?" on":"",at=c=>`data-i="${c.i}" aria-pressed="${sel(c)}"`;
+const T='<span class="tick" aria-hidden="true">✓</span>';
+const chip=c=>`<button class="chip${on(c)}" ${at(c)} style="${paint(c)}">${T}<b>${c.n}</b><span class="code">${c.h}</span></button>`;
+const setBox=k=>{const g=of(k),all=g.every(c=>pick.has(c.i));return`<div class="chips">${g.map(chip).join("")}</div>${g.length>1?`<button class="all" data-all="${k}">${all?"取消整套":"整套勾選"}</button>`:""}`};
+function info(){
+ if(set){const s=SETS[set];return`<div class="sw" style="${paint({h:s[2]})}"><b>${s[0]}</b></div><div class="bd"><p class="ds">${s[1]}</p>${setBox(set)}${form()}</div>`}
+ const c=cur,s=SETS[c.s],own=c.s!=="other"&&c.v!=="m";
+ return`<div class="sw" style="${paint(c)}"><b>${c.n}</b><span class="code">${c.h}</span></div><div class="bd"><dl>${c.x?`<dt>什麼時候、在哪裡看到</dt><dd>${c.x}</dd>`:""}${c.u.length?`<dt>適合用途</dt><dd>${c.u.join("、")}</dd>`:""}</dl>${MY.filter(m=>m.h===c.h).map(m=>`<button class="del" data-del="${m.h}" data-from="${m.s}">從「${SETS[m.s][0]}」移除</button>`).join("")}${own&&of(c.s).length>1?`<dt style="margin:0 0 6px">同一套的顏色：${s[0]}</dt>${setBox(c.s)}`:""}</div>`}
+function draw(){
+ $("sets").innerHTML=["mine",...Object.keys(SETS).filter(k=>k!=="mine")].filter(k=>k!=="other"&&of(k).length).map(k=>`<button class="sc" data-set="${k}" aria-pressed="${set===k}"><span class="bar">${of(k).map(c=>`<i style="background:${c.h}"></i>`).join("")}</span><span class="t">${SETS[k][0]}<small>${of(k).length} 色</small></span></button>`).join("");
+ $("fu").innerHTML=`<b>用途</b><button data-u="" aria-pressed="${!use}">全部</button>`+USE.map(x=>`<button data-u="${x}" aria-pressed="${use===x}">${x}</button>`).join("");
+ $("pk").hidden=!picking;if(picking)$("pt").textContent=(MSG?MSG+"　":"")+"正在替「"+SETS[set][0]+"」挑顏色：點一下加入，再點一次拿掉。";
+ const hit=c=>(picking||!set||inSet(c,set))&&(!use||c.u.includes(use)),L=D;
+ $("sub").textContent=set||use?`亮起 ${L.filter(hit).length} 色`:"相似色排在一起，每一組由淺到深";
+ $("cols").innerHTML=FAM.map(f=>`<div class="col"><h3>${f}</h3>${GRP[f].map((g,j)=>[g[0],L.filter(c=>c.f===f&&grpOf(c)===j).sort(byL)]).filter(g=>g[1].length).map(g=>`<div class="grp"><h4>${g[0]}</h4>${g[1].map(c=>`<button class="st${on(c)}${hit(c)?"":" dim"}" ${at(c)} style="${paint(c)}">${T}<b>${c.n}</b><span class="code">${c.h}</span></button>`).join("")}</div>`).join("")}</div>`).join("");
+ $("info").innerHTML=info();
+ const P=D.filter(c=>pick.has(c.i));$("cnt").textContent=`已選 ${P.length} 色`;
+ $("dots").innerHTML=P.map(c=>`<button data-i="${c.i}" style="background:${c.h}" title="取消 ${c.n}" aria-label="取消 ${c.n}"></button>`).join("");
+ $("go").disabled=$("cl").disabled=!P.length;$("go").textContent="複製色名與色碼"}
+const text=()=>D.filter(c=>pick.has(c.i)).map(c=>`${c.t||c.n} ${c.h}`).join("\n");
+async function put(s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const t=document.createElement("textarea");t.value=s;document.body.append(t);t.select();ok=document.execCommand("copy");t.remove()}return ok}
+async function copy(){const ok=await put(text());$("go").textContent=ok?"已複製，可以貼上":"複製失敗，請再按一次"}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(b.id==="go")return copy();
+ if(b.id==="eye"){new EyeDropper().open().then(r=>{const h=r.sRGBHex.toUpperCase();$("hx").value=h;$("cp").value=h.toLowerCase();say("吸到 "+h+"，按「加入」就會收進來。")}).catch(()=>{});return}
+ if(b.id==="pickon"){picking=true;MSG="";draw();$(innerWidth<=1100?"cols":"fu").scrollIntoView({block:"start"});return}
+ if(b.id==="done"){picking=false;MSG="";draw();$("info").scrollIntoView({block:"nearest"});return}
+ if(picking&&d.i&&!b.closest(".dots")){MSG=toggle(D[+d.i]);return draw()}
+ if(d.set||d.all||d.del)picking=false;
+ if(b.id==="cpm"){put("我新增的顏色：\n"+MY.map(m=>`【${SETS[m.s][0]}】${m.n} ${m.h}（${m.d}${m.w?"，"+m.w:""}）`).join("\n")).then(ok=>say(ok?"已複製，可以貼上了。":"複製失敗，請再按一次。"));return}
+ if(b.id==="add"){const k=MY.length;say(addMine());if(MY.length>k)draw();return}
+ if(d.del){MY=MY.filter(m=>!(m.h===d.del&&m.s===d.from));save();sync();set=d.from==="mine"&&!of("mine").length?"":d.from;cur=D.find(c=>c.n==="土黃");say("已移除 "+d.del+"。");return draw()}if(b.id==="cl")pick.clear();
+ else if(d.set){MSG="";set=set===d.set?"":d.set}else if(d.u!==undefined)use=d.u;
+ else if(d.all){const g=of(d.all),a=g.every(c=>pick.has(c.i));g.forEach(c=>a?pick.delete(c.i):pick.add(c.i))}
+ else if(d.i){const i=+d.i;if(!b.closest(".dots")){cur=D[i];set=""}pick.has(i)?pick.delete(i):pick.add(i)}
+ const z=b.parentElement&&b.parentElement.id==="cols"?"#cols":b.closest("#info")?"#info":b.closest("#sets")?"#sets":b.closest("#cols")?"#cols":"#fu";
+ const q=d.set?`[data-set="${d.set}"]`:d.all?`[data-all="${d.all}"]`:d.i?`[data-i="${d.i}"]`:d.u!==undefined?`[data-u="${d.u}"]`:"";
+ const sx=$("sets").scrollLeft;draw();$("sets").scrollLeft=sx;const n=q&&document.querySelector(z+" "+q);if(n)n.focus({preventScroll:true})});
+document.addEventListener("input",e=>{const x=e.target;if(x.id==="cp"){$("hx").value=x.value.toUpperCase();say("")}if(x.id==="hx"){say("");let h=x.value.trim();if(h[0]!=="#")h="#"+h;if(/^#[0-9a-f]{6}$/i.test(h))$("cp").value=h.toLowerCase()}});sync();draw();
+</script></body></html>
