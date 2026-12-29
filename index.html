@@ -288,7 +288,7 @@ const GRP={"紅粉":[["粉","淺酒粉 淡藕荷 嫩粉 藕粉 淡玫瑰 深藕�
 const G0={};for(const f in GRP)GRP[f].forEach((g,j)=>g[1].split(" ").forEach(n=>G0[f+n]=j));
 const lab=h=>{const [r,g,b]=rgb(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),k=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=k((.4124*r+.3576*g+.1805*b)/.95047),y=k(.2126*r+.7152*g+.0722*b),z=k((.0193*r+.1192*g+.9505*b)/1.08883);return[116*y-16,500*(x-y),200*(y-z)]};
 const grpOf=c=>{if(c.i<BASE&&G0[c.f+c.n]!=null)return G0[c.f+c.n];const a=lab(c.h);let m=1e9,j=0;D.slice(0,BASE).forEach(o=>{const g=G0[o.f+o.n];if(o.f!==c.f||g==null)return;const b=lab(o.h),d=((a[0]-b[0])/2)**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<m){m=d;j=g}});return j};
-const byL=(a,b)=>lum(b.h)-lum(a.h),of=k=>D.filter(c=>inSet(c,k)&&zone(c)!=="x");
+const byL=(a,b)=>lum(b.h)-lum(a.h),byF=(a,b)=>FAM.indexOf(a.f)-FAM.indexOf(b.f)||byL(a,b),of=k=>D.filter(c=>inSet(c,k)&&zone(c)!=="x").sort(byF);
 const sel=c=>picking?inSet(c,set):pick.has(c.i),on=c=>sel(c)?" on":"",at=c=>`data-i="${c.i}" aria-pressed="${sel(c)}"`;
 const T='<span class="tick" aria-hidden="true">✓</span>';
 const chip=c=>`<button class="chip${on(c)}" ${at(c)} style="${paint(c)}">${T}<b>${c.n}</b><span class="code">${c.h}</span></button>`;
