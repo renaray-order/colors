@@ -239,7 +239,7 @@ const saveZone=()=>{commit();try{localStorage.setItem(KEY+"_zone",JSON.stringify
 function setZone(h,z){Z[h]={z,w:z==="n"?"":why(h)};if(z==="x")D.forEach(c=>c.h===h&&pick.delete(c.i));saveZone()}
 const ZN={n:"留在色卡",k:"留宮察看",x:"打入冷宮"};
 const seg=c=>{const z=zone(c);return`<dt style="margin-top:0">這個顏色要放哪裡</dt><div class="seg">${["n","k","x"].map(k=>`<button data-z="${k}" data-h="${c.h}" aria-pressed="${z===k}">${ZN[k]}</button>`).join("")}</div>${z==="n"?"":`<input id="rs" data-h="${c.h}" maxlength="40" value="${esc(why(c.h))}" placeholder="為什麼？（可不填）" aria-label="原因，可不填">`}`};
-function aiText(){const one=c=>(c.t||c.n)+" "+c.h,list=a=>a.map(one).join("、"),w=c=>one(c)+(why(c.h)?"（"+why(c.h)+"）":""),P=D.filter(c=>pick.has(c.i)),keys=[...MS.map(m=>m.k),...Object.keys(SETS).filter(k=>k!=="other"&&!ownSet(k))].filter(k=>of(k).length),a=["這是我的喜好色表，幫我做設計時請照這份挑色。","規則：先從「整套配色」和「可以用的顏色」挑；「留宮察看」是我還在猶豫的顏色，要用先給我看過；「冷宮」的顏色不要用。"];
+function aiText(){const one=c=>(c.t||c.n)+" "+c.h,list=a=>a.map(one).join("、"),w=c=>one(c)+(why(c.h)?"（"+why(c.h)+"）":""),P=D.filter(c=>pick.has(c.i)),keys=[...MS.map(m=>m.k),...Object.keys(SETS).filter(k=>k!=="other"&&!ownSet(k))].filter(k=>of(k).length),a=["這是我的個人化色票，幫我做設計時請照這份挑色。","規則：先從「整套配色」和「可以用的顏色」挑；「留宮察看」是我還在猶豫的顏色，要用先給我看過；「冷宮」的顏色不要用。"];
  if(P.length)a.push("","【這次想用的】",list(P));
  a.push("","【整套配色】",...keys.map(k=>label(k)+(ownSet(k)?"（我自己配的）":"")+"："+list(of(k))));
  a.push("","【可以用的顏色】",...FAM.map(f=>[f,D.filter(c=>c.f===f&&zone(c)==="n").sort(byL)]).filter(g=>g[1].length).map(g=>g[0]+"："+list(g[1])));
