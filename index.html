@@ -62,6 +62,8 @@ dl{margin:4px 0 12px}dt{font-weight:700;font-size:13.5px;color:#7a5b20;margin-to
 .chip b{display:block;font-size:13px}.chip .code{font-size:11.5px}
 .all{margin-top:12px;width:100%;border:1px solid var(--main);background:#fff;border-radius:10px;padding:7px;font-weight:700}
 .ds{margin:2px 0 12px}
+/* 同步 */
+#me{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14.5px}#me form{display:flex;gap:8px;flex-wrap:wrap}#me input{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:0;border-radius:9px;padding:6px 12px;width:240px;height:40px}#me button{border:1px solid #9fb0c6;background:none;color:#fff;border-radius:9px;padding:0 14px;height:40px}#me button.p{background:#fff;color:var(--main);border-color:#fff;font-weight:700}#me button:focus-visible,#me input:focus-visible{outline-color:#f1e3cc;outline-style:solid;outline-width:3px}#me small{flex-basis:100%;color:#dfe6ec;font-size:13px}
 /* 去處、留宮察看、冷宮 */
 .seg{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 8px;border:1px solid #c9c1b0;border-radius:10px;overflow:hidden}.seg button{border:0;border-left:1px solid #c9c1b0;background:#fff;padding:7px 2px;font-size:14px}.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--main);color:#fff;font-weight:700}
 #rs{font:inherit;color:inherit;border:1px solid #c9c1b0;border-radius:9px;padding:4px 10px;height:38px;width:100%;margin-bottom:10px}#rs:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -81,7 +83,7 @@ dl{margin:4px 0 12px}dt{font-weight:700;font-size:13.5px;color:#7a5b20;margin-to
 @media(max-width:1100px){.sets{grid-template-columns:repeat(4,minmax(0,1fr))}.gb{grid-template-columns:minmax(0,1fr) 280px;gap:16px}.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.w{padding:0 14px}.sets{display:flex;overflow-x:auto;padding:4px 4px 8px}.sc{flex:0 0 150px}.gb{grid-template-columns:minmax(0,1fr)}.info{position:static;order:-1;max-height:none}.cols{grid-template-columns:repeat(3,minmax(0,1fr))}.tray .w{gap:8px}.dots{display:none}#cnt{flex:1}.tray .go{padding:9px 14px}}
 </style></head><body>
-<header><div class="w"><h1>喜好色表</h1><p>先點一套配色，下面會亮出那一套的顏色，也可以在右邊替那一套新增顏色；想從頭配，就按「做一套新的」；或直接從色系裡挑。點顏色就是勾選。</p><button id="ai">複製整份給 AI</button></div></header>
+<header><div class="w"><h1>喜好色表</h1><p>先點一套配色，下面會亮出那一套的顏色，也可以在右邊替那一套新增顏色；想從頭配，就按「做一套新的」；或直接從色系裡挑。點顏色就是勾選。</p><button id="ai">複製整份給 AI</button><div id="me"></div></div></header>
 <main class="w">
 <h2>整套配色<small>再點一次就取消</small></h2><div class="sets" id="sets"></div>
 <h2>色系直排<small id="sub"></small></h2><div class="filters"><div class="fr" id="fu"></div></div>
@@ -231,7 +233,7 @@ const KEY="color-table-mine",BASE=D.length,esc=s=>String(s).replace(/[&<>"']/g,m
 const DZ={"#35B6D6":"k","#9B7BEA":"k","#2F8FCF":"k","#1F9E93":"k","#8A76C4":"k","#675287":"k","#AFA68F":"k","#C7B49B":"k","#8A6E2A":"x"};
 let Z={};try{const o=JSON.parse(localStorage.getItem(KEY+"_zone")||"{}");for(const h in o)if(/^#[0-9A-F]{6}$/.test(h)&&/^[nkx]$/.test(o[h].z))Z[h]={z:o[h].z,w:String(o[h].w||"")}}catch(e){Z={}}
 const zoneOf=h=>Z[h]?Z[h].z:DZ[h]||"n",zone=c=>zoneOf(c.h),why=h=>Z[h]&&Z[h].w||"";
-const saveZone=()=>{try{localStorage.setItem(KEY+"_zone",JSON.stringify(Z))}catch(e){}};
+const saveZone=()=>{commit();try{localStorage.setItem(KEY+"_zone",JSON.stringify(Z))}catch(e){}};
 function setZone(h,z){Z[h]={z,w:z==="n"?"":why(h)};if(z==="x")D.forEach(c=>c.h===h&&pick.delete(c.i));saveZone()}
 const ZN={n:"留在色卡",k:"留宮察看",x:"打入冷宮"};
 const seg=c=>{const z=zone(c);return`<dt style="margin-top:0">這個顏色要放哪裡</dt><div class="seg">${["n","k","x"].map(k=>`<button data-z="${k}" data-h="${c.h}" aria-pressed="${z===k}">${ZN[k]}</button>`).join("")}</div>${z==="n"?"":`<input id="rs" data-h="${c.h}" maxlength="40" value="${esc(why(c.h))}" placeholder="為什麼？（可不填）" aria-label="原因，可不填">`}`};
@@ -243,10 +245,12 @@ function aiText(){const one=c=>(c.t||c.n)+" "+c.h,list=a=>a.map(one).join("、")
  return a.join("\n")}
 // 自己做的色套：代號與名稱，也只記在這個瀏覽器裡
 let MS=[];try{MS=JSON.parse(localStorage.getItem(KEY+"_sets")||"[]").filter(m=>/^u\d+$/.test(m.k)).map(m=>({k:m.k,n:String(m.n)}))}catch(e){MS=[]}
+// 舊的短代號換成時間代號，兩台裝置各做一套才不會撞在一起
+const REN={};MS.forEach((m,i)=>{if(m.k.length<8){REN[m.k]="u"+(Date.now()+i);m.k=REN[m.k]}});
 MS.forEach(m=>SETS[m.k]=[esc(m.n)]);
 const ownSet=k=>MS.some(m=>m.k===k),label=k=>{const m=MS.find(m=>m.k===k);return m?m.n:SETS[k][0]};
-const saveSets=()=>{try{localStorage.setItem(KEY+"_sets",JSON.stringify(MS));return true}catch(e){return false}};
-function newSet(){let j=1;while(SETS["u"+j]||MS.some(m=>m.n==="我的色套 "+j))j++;const k="u"+j;MS.push({k,n:"我的色套 "+j});SETS[k]=["我的色套 "+j];MSG=saveSets()?"":"這個瀏覽器記不住，關掉前請先把色碼複製下來。";set=k}
+const saveSets=()=>{commit();try{localStorage.setItem(KEY+"_sets",JSON.stringify(MS));return true}catch(e){return false}};
+function newSet(){let j=1;while(MS.some(m=>m.n==="我的色套 "+j))j++;const k="u"+Date.now();MS.push({k,n:"我的色套 "+j});SETS[k]=["我的色套 "+j];MSG=saveSets()?"":"這個瀏覽器記不住，關掉前請先把色碼複製下來。";set=k}
 function dropSet(k){MY=MY.filter(m=>m.s!==k);MS=MS.filter(m=>m.k!==k);delete SETS[k];save();saveSets();sync();set="";cur=D.find(c=>c.n==="土黃")}
 // 沒填色名時看顏色取名：深淺＋霧或亮＋顏色，例如「淺霧藍」
 function autoName(h){const [L,A,B]=lab(h),C=Math.hypot(A,B),u=(Math.atan2(B,A)*180/Math.PI+360)%360;let n;
@@ -256,8 +260,8 @@ function autoName(h){const [L,A,B]=lab(h),C=Math.hypot(A,B),u=(Math.atan2(B,A)*1
   n=(L>=82?"淺":L<42?"深":"")+(C<18?"霧":C>=50&&L>=42?"亮":"")+w}
  if(n.length===1&&n!=="白")n+="色";let r=n,j=2;while(D.some(c=>(c.t||c.n)===r))r=n+" "+j++;return r}
 const hint=()=>{let h=$("hx").value.trim();if(h[0]!=="#")h="#"+h;if(!/^#[0-9a-f]{6}$/i.test(h))return;h=h.toUpperCase();const o=D.find(c=>c.h===h);$("nm").placeholder="色名，不填就叫「"+(o?o.t||o.n:autoName(h))+"」"};
-let MSG="",MY=[];try{MY=JSON.parse(localStorage.getItem(KEY)||"[]").map(m=>({...m,d:String(m.d||"").replace(/-/g,"/"),s:SETS[m.s]?m.s:"mine"})).filter(m=>/^#[0-9A-F]{6}$/.test(m.h)&&!D.some(c=>c.h===m.h&&(c.s===m.s||m.s==="mine"||(ALSO[c.h]||[]).includes(m.s))))}catch(e){MY=[]}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(MY));return true}catch(e){return false}};function famOf(h){const c=rgb(h),a=Math.max(...c),b=Math.min(...c),d=a-b,l=(a+b)/2,s=d?d/(1-Math.abs(2*l-1)):0;if(d<.03||s<.07)return"中性";let u=a===c[0]?((c[1]-c[2])/d+6)%6:a===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;u*=60;return u<13||u>=320?"紅粉":u<34?"橙":u<68?"黃金":u<175?"綠":u<255?"藍":"紫"}
+let MSG="",MY=[];try{MY=JSON.parse(localStorage.getItem(KEY)||"[]").map(m=>({...m,s:REN[m.s]||m.s})).map(m=>({...m,d:String(m.d||"").replace(/-/g,"/"),s:SETS[m.s]?m.s:"mine"})).filter(m=>/^#[0-9A-F]{6}$/.test(m.h)&&!D.some(c=>c.h===m.h&&(c.s===m.s||m.s==="mine"||(ALSO[c.h]||[]).includes(m.s))))}catch(e){MY=[]}
+const save=()=>{commit();try{localStorage.setItem(KEY,JSON.stringify(MY));return true}catch(e){return false}};function famOf(h){const c=rgb(h),a=Math.max(...c),b=Math.min(...c),d=a-b,l=(a+b)/2,s=d?d/(1-Math.abs(2*l-1)):0;if(d<.03||s<.07)return"中性";let u=a===c[0]?((c[1]-c[2])/d+6)%6:a===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;u*=60;return u<13||u>=320?"紅粉":u<34?"橙":u<68?"黃金":u<175?"綠":u<255?"藍":"紫"}
 function sync(){const k=D.filter(c=>pick.has(c.i)).map(c=>c.h);D.length=BASE;D.forEach(c=>c.also=[...(ALSO[c.h]||[])]);
  MY.forEach(m=>{const o=D.find(c=>c.h===m.h);if(o)o.also.push(m.s);else D.push({i:D.length,t:m.n,n:esc(m.n),h:m.h,f:famOf(m.h),s:m.s,v:"m",u:[],also:[],x:esc(m.d+"　加進「"+label(m.s)+"」"+(m.w?"。"+m.w:""))})});
  pick.clear();D.forEach(c=>k.includes(c.h)&&pick.add(c.i))}const today=()=>{const t=new Date();return[t.getFullYear(),t.getMonth()+1,t.getDate()].map(x=>String(x).padStart(2,"0")).join("/")};
@@ -292,6 +296,48 @@ function info(){
  if(set){const s=SETS[set];return`<div class="sw" style="${paint({h:s[2]})}"><b>${s[0]}</b></div><div class="bd"><p class="ds">${s[1]}</p>${setBox(set)}${form()}</div>`}
  const c=cur,s=SETS[c.s],own=c.s!=="other"&&c.v!=="m";
  return`<div class="sw" style="${paint(c)}"><b>${c.n}</b><span class="code">${c.h}</span></div><div class="bd">${seg(c)}<dl>${c.x?`<dt>什麼時候、在哪裡看到</dt><dd>${c.x}</dd>`:""}${c.u.length?`<dt>適合用途</dt><dd>${c.u.join("、")}</dd>`:""}</dl>${MY.filter(m=>m.h===c.h).map(m=>`<button class="del" data-del="${m.h}" data-from="${m.s}">從「${SETS[m.s][0]}」移除</button>`).join("")}${own&&of(c.s).length>1?`<dt style="margin:0 0 6px">同一套的顏色：${s[0]}</dt>${setBox(c.s)}`:""}</div>`}
+// ===== 跟著信箱同步 =====
+// LOG 記每一項最後改的時間：c|色套|色碼、s|色套、z|色碼；v 是 null 代表已刪除
+const API="https://script.google.com/macros/s/AKfycbwSp1tCjBktbNpD9Nq1GoT4R9gqWBjAnhQs7VsSV_qrDBmMAX7iz-KW0A4gQZNgqx4h/exec",say2=m=>{note=m;drawMe()};
+let LOG={},ME=null,dirty=false,busy=false,timer=0,last=0,note="";
+try{LOG=JSON.parse(localStorage.getItem(KEY+"_log")||"{}")||{}}catch(e){LOG={}}
+try{ME=JSON.parse(localStorage.getItem(KEY+"_me")||"null")}catch(e){ME=null}
+const put2=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
+function flat(){const o={};MS.forEach(m=>o["s|"+m.k]={n:m.n});MY.forEach(m=>o["c|"+m.s+"|"+m.h]={n:m.n,w:m.w||"",d:m.d||""});for(const h in Z)o["z|"+h]={z:Z[h].z,w:Z[h].w};return o}
+function commit(){const o=flat(),now=Date.now();let ch=false;const mark=(k,v)=>{LOG[k]={t:Math.max(now,LOG[k]?LOG[k].t+1:0),v};ch=true};
+ for(const k in o)if(!LOG[k]||JSON.stringify(LOG[k].v)!==JSON.stringify(o[k]))mark(k,o[k]);
+ for(const k in LOG)if(!o[k]&&LOG[k].v)mark(k,null);
+ if(ch){put2("_log",LOG);dirty=true;if(ME){clearTimeout(timer);timer=setTimeout(push,1200)}}}
+// 把 LOG 的內容放回畫面
+function apply(){const h=cur.h;MS.forEach(m=>delete SETS[m.k]);MS=[];MY=[];Z={};
+ Object.keys(LOG).sort((a,b)=>LOG[a].t-LOG[b].t).forEach(k=>{const v=LOG[k].v,p=k.split("|");if(!v)return;if(p[0]==="s")MS.push({k:p[1],n:v.n});else if(p[0]==="z")Z[p[1]]={z:v.z,w:v.w};else MY.push({s:p[1],h:p[2],n:v.n,w:v.w,d:v.d})});
+ MS.sort((a,b)=>a.k.slice(1)-b.k.slice(1));MS.forEach(m=>SETS[m.k]=[esc(m.n)]);
+ MY=MY.filter(m=>SETS[m.s]&&!D.slice(0,BASE).some(c=>c.h===m.h&&(c.s===m.s||(ALSO[c.h]||[]).includes(m.s))));
+ put2("",MY);put2("_sets",MS);put2("_zone",Z);put2("_log",LOG);sync();D.forEach(c=>zone(c)==="x"&&pick.delete(c.i));
+ cur=D.find(c=>c.h===h)||D.find(c=>c.n==="土黃");if(set&&!SETS[set]){set="";picking=false}draw()}
+const typing=()=>{const a=document.activeElement;return a&&a.tagName==="INPUT"&&a.closest("#info")};
+// 收到雲端的資料：同一項以最後改的為準。正在打字就先等一下
+function receive(id,log){if(!ME||ME.id!==id)return;if(typing())return setTimeout(()=>receive(id,log),1500);let ch=false;for(const k in log)if(!LOG[k]||log[k].t>LOG[k].t){LOG[k]=log[k];ch=true}if(ch)apply()}
+const send=(o,keep)=>fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),keepalive:!!keep}).then(r=>r.json());
+async function push(open){if(!ME||!API)return false;if(busy){clearTimeout(timer);timer=setTimeout(push,1500);return false}busy=true;dirty=false;const id=ME.id;let ok=false;
+ try{const r=await send({a:"sync",id,open:open===true?1:0,log:LOG});
+  if(r.gone){ME=null;put2("_me",null);note="雲端那一份已經刪除，這台裝置先登出；顏色還留在這裡。"}
+  else if(r.ok){receive(id,r.log);last=Date.now();ok=true;if(open===true)note=r.isNew?"這個信箱第一次使用，已經幫你開一份新的。":"已經打開你的色表。";else if(note.startsWith("還沒"))note=""}
+  else{dirty=true;note=r.error==="big"?"還沒存到雲端：這份色表太大了，請先刪掉一些。":r.error==="full"?"還沒存到雲端：雲端已經滿了。":"還沒存到雲端，等一下會再試。"}}
+ catch(e){dirty=true;note="還沒存到雲端，連上網路後會再試。"}
+ busy=false;drawMe();return ok}
+async function login(mail){mail=mail.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return say2("信箱格式不太對，再看一下。");
+ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("color-table:"+mail)),id=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ ME={id,s:mail.replace(/^(.{1,2})[^@]*/,"$1***")};say2("正在打開…");if(await push(true)){if(ME)put2("_me",ME)}else{ME=null;drawMe()}}
+async function logout(){if(dirty||busy){say2("正在存到雲端…");for(let j=0;busy&&j<40;j++)await new Promise(r=>setTimeout(r,250));if(dirty&&!await push())return say2("還沒存到雲端，連上網路後再登出，才不會漏掉。")}
+ ME=null;put2("_me",null);LOG={};dirty=false;apply();say2("已登出。這台裝置回到原本的色表，雲端那一份還在。")}
+async function wipe(){try{const r=await send({a:"del",id:ME.id});if(!r.ok)throw 0;ME=null;put2("_me",null);say2("雲端那一份已經刪除，這台裝置上的還在。")}catch(e){say2("沒有刪成功，請再試一次。")}}
+function drawMe(){const m=$("me");if(!API){m.hidden=true;return}
+ m.innerHTML=ME?`<span>已登入 <b>${esc(ME.s)}</b>，會自動同步</span><button data-me="now">立刻同步</button><button data-me="out">登出</button><button data-me="del">刪除雲端資料</button><small aria-live="polite">${esc(note)}</small>`
+ :`<form><input type="email" id="em" autocomplete="email" placeholder="輸入信箱，換裝置也看得到" aria-label="信箱"><button class="p">開啟我的色表</button></form><small aria-live="polite">${esc(note||"不登入也能用，只是各裝置各記各的。不會寄信，雲端只存轉換過的代號，不存信箱；知道你信箱的人也能打開，請不要寫私人的事。")}</small>`}
+document.addEventListener("submit",e=>{e.preventDefault();if(e.target.closest("#me"))login($("em").value)});
+document.addEventListener("visibilitychange",()=>{if(!ME)return;if(document.hidden){if(dirty&&!busy)send({a:"sync",id:ME.id,log:LOG},true).catch(()=>{})}else if(dirty||Date.now()-last>15000)push()});
+addEventListener("online",()=>ME&&push());
 function draw(){
  $("sets").innerHTML=[...MS.map(m=>m.k),"mine",...Object.keys(SETS).filter(k=>k!=="mine"&&!ownSet(k))].filter(k=>k!=="other"&&(ownSet(k)||of(k).length)).map(k=>`<button class="sc" data-set="${k}" aria-pressed="${set===k}"><span class="bar">${of(k).map(c=>`<i style="background:${c.h}"></i>`).join("")}</span><span class="t"><span class="nm">${SETS[k][0]}</span><small>${of(k).length} 色</small></span></button>`).join("")+`<button class="sc new" id="newset">＋ 做一套新的</button>`;
  $("fu").innerHTML=`<b>用途</b><button data-u="" aria-pressed="${!use}">全部</button>`+USE.map(x=>`<button data-u="${x}" aria-pressed="${use===x}">${x}</button>`).join("");
@@ -309,6 +355,7 @@ const text=()=>D.filter(c=>pick.has(c.i)).map(c=>`${c.t||c.n} ${c.h}${zone(c)===
 async function put(s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const t=document.createElement("textarea");t.value=s;document.body.append(t);t.select();ok=document.execCommand("copy");t.remove()}return ok}
 async function copy(){const ok=await put(text());$("go").textContent=ok?"已複製，可以貼上":"複製失敗，請再按一次"}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(b.closest("#me")){if(d.me==="now"){say2("正在同步…");push().then(ok=>ok&&say2("已經是最新的。"))}if(d.me==="out")logout();if(d.me==="del"){if(!d.sure){d.sure=1;b.textContent="再按一次就刪掉"}else wipe()}return}
  if(b.id==="go")return copy();
  if(b.id==="eye"){new EyeDropper().open().then(r=>{const h=r.sRGBHex.toUpperCase();$("hx").value=h;$("cp").value=h.toLowerCase();hint();say("吸到 "+h+"，按「加入」就會收進來。")}).catch(()=>{});return}
  if(b.id==="ai"){put(aiText()).then(ok=>{b.textContent=ok?"已複製，貼給你的 AI 就可以了":"複製失敗，請再按一次";setTimeout(()=>b.textContent="複製整份給 AI",3000)});return}
@@ -329,5 +376,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  const z=b.parentElement&&b.parentElement.id==="cols"?"#cols":b.closest("#info")?"#info":b.closest("#sets")?"#sets":b.closest("#cols")?"#cols":"#fu";
  const q=d.set?`[data-set="${d.set}"]`:d.all?`[data-all="${d.all}"]`:d.i?`[data-i="${d.i}"]`:d.u!==undefined?`[data-u="${d.u}"]`:"";
  const sx=$("sets").scrollLeft;draw();$("sets").scrollLeft=sx;const n=q&&document.querySelector(z+" "+q);if(n)n.focus({preventScroll:true})});
-document.addEventListener("input",e=>{const x=e.target;if(x.id==="rs"){Z[x.dataset.h]={z:zoneOf(x.dataset.h),w:x.value.trim()};saveZone();document.querySelector(`[data-r="${x.dataset.h}"]`).textContent=x.value.trim();return}if(x.id==="sn"){const m=MS.find(m=>m.k===set),v=x.value.trim()||"沒取名的色套";m.n=v;SETS[set][0]=esc(v);saveSets();$("sh").textContent=v;document.querySelector(`.sc[data-set="${set}"] .nm`).textContent=v;return}if(x.id==="cp"){$("hx").value=x.value.toUpperCase();hint();say("")}if(x.id==="hx"){say("");let h=x.value.trim();if(h[0]!=="#")h="#"+h;if(/^#[0-9a-f]{6}$/i.test(h)){$("cp").value=h.toLowerCase();hint()}}});sync();draw();
+document.addEventListener("input",e=>{const x=e.target;if(x.id==="rs"){Z[x.dataset.h]={z:zoneOf(x.dataset.h),w:x.value.trim()};saveZone();document.querySelector(`[data-r="${x.dataset.h}"]`).textContent=x.value.trim();return}if(x.id==="sn"){const m=MS.find(m=>m.k===set),v=x.value.trim()||"沒取名的色套";m.n=v;SETS[set][0]=esc(v);saveSets();$("sh").textContent=v;document.querySelector(`.sc[data-set="${set}"] .nm`).textContent=v;return}if(x.id==="cp"){$("hx").value=x.value.toUpperCase();hint();say("")}if(x.id==="hx"){say("");let h=x.value.trim();if(h[0]!=="#")h="#"+h;if(/^#[0-9a-f]{6}$/i.test(h)){$("cp").value=h.toLowerCase();hint()}}});sync();draw();commit();drawMe();if(ME)push();
 </script></body></html>
