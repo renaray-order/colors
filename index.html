@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><title>喜好色表</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><title>個人化色票</title>
 <style>
 :root{--main:#2e4466;--gold:#a8874a;--ink:#2e4466;--mute:#66604f;--line:#e2dccf;--paper:#fbfaf7;--bg:#f1ede5}
 *{box-sizing:border-box}
@@ -63,7 +63,7 @@ dl{margin:4px 0 12px}dt{font-weight:700;font-size:13.5px;color:#7a5b20;margin-to
 .all{margin-top:12px;width:100%;border:1px solid var(--main);background:#fff;border-radius:10px;padding:7px;font-weight:700}
 .ds{margin:2px 0 12px}
 /* 同步 */
-#me{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14.5px}#me form{display:flex;gap:8px;flex-wrap:wrap}#me input{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:0;border-radius:9px;padding:6px 12px;width:240px;height:40px}#me button{border:1px solid #9fb0c6;background:none;color:#fff;border-radius:9px;padding:0 14px;height:40px}#me button.p{background:#fff;color:var(--main);border-color:#fff;font-weight:700}#me button:focus-visible,#me input:focus-visible{outline-color:#f1e3cc;outline-style:solid;outline-width:3px}#me small{flex-basis:100%;color:#dfe6ec;font-size:13px}
+#me{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14.5px}#gb{min-height:44px;color-scheme:light}#me button{border:1px solid #9fb0c6;background:none;color:#fff;border-radius:9px;padding:0 14px;height:40px}#me .p{background:#fff;color:var(--main);border-radius:9px;padding:9px 14px;font-weight:700;text-decoration:none}#me button:focus-visible,#me .p:focus-visible{outline-color:#f1e3cc;outline-style:solid;outline-width:3px}#me small{flex-basis:100%;color:#dfe6ec;font-size:13px}
 /* 去處、留宮察看、冷宮 */
 .seg{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 8px;border:1px solid #c9c1b0;border-radius:10px;overflow:hidden}.seg button{border:0;border-left:1px solid #c9c1b0;background:#fff;padding:7px 2px;font-size:14px}.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--main);color:#fff;font-weight:700}
 #rs{font:inherit;color:inherit;border:1px solid #c9c1b0;border-radius:9px;padding:4px 10px;height:38px;width:100%;margin-bottom:10px}#rs:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -83,7 +83,7 @@ dl{margin:4px 0 12px}dt{font-weight:700;font-size:13.5px;color:#7a5b20;margin-to
 @media(max-width:1100px){.sets{grid-template-columns:repeat(4,minmax(0,1fr))}.gb{grid-template-columns:minmax(0,1fr) 280px;gap:16px}.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.w{padding:0 14px}.sets{display:flex;overflow-x:auto;padding:4px 4px 8px}.sc{flex:0 0 150px}.gb{grid-template-columns:minmax(0,1fr)}.info{position:static;order:-1;max-height:none}.cols{grid-template-columns:repeat(3,minmax(0,1fr))}.tray .w{gap:8px}.dots{display:none}#cnt{flex:1}.tray .go{padding:9px 14px}}
 </style></head><body>
-<header><div class="w"><h1>喜好色表</h1><p>先點一套配色，下面會亮出那一套的顏色，也可以在右邊替那一套新增顏色；想從頭配，就按「做一套新的」；或直接從色系裡挑。點顏色就是勾選。</p><button id="ai">複製整份給 AI</button><div id="me"></div></div></header>
+<header><div class="w"><h1>個人化色票</h1><p>先點一套配色，下面會亮出那一套的顏色，也可以在右邊替那一套新增顏色；想從頭配，就按「做一套新的」；或直接從色系裡挑。點顏色就是勾選。</p><button id="ai">複製整份給 AI</button><div id="me"></div></div></header>
 <main class="w">
 <h2>整套配色<small>再點一次就取消</small></h2><div class="sets" id="sets"></div>
 <h2>色系直排<small id="sub"></small></h2><div class="filters"><div class="fr" id="fu"></div></div>
@@ -298,10 +298,11 @@ function info(){
  return`<div class="sw" style="${paint(c)}"><b>${c.n}</b><span class="code">${c.h}</span></div><div class="bd">${seg(c)}<dl>${c.x?`<dt>什麼時候、在哪裡看到</dt><dd>${c.x}</dd>`:""}${c.u.length?`<dt>適合用途</dt><dd>${c.u.join("、")}</dd>`:""}</dl>${MY.filter(m=>m.h===c.h).map(m=>`<button class="del" data-del="${m.h}" data-from="${m.s}">從「${SETS[m.s][0]}」移除</button>`).join("")}${own&&of(c.s).length>1?`<dt style="margin:0 0 6px">同一套的顏色：${s[0]}</dt>${setBox(c.s)}`:""}</div>`}
 // ===== 跟著信箱同步 =====
 // LOG 記每一項最後改的時間：c|色套|色碼、s|色套、z|色碼；v 是 null 代表已刪除
-const API="https://script.google.com/macros/s/AKfycbwSp1tCjBktbNpD9Nq1GoT4R9gqWBjAnhQs7VsSV_qrDBmMAX7iz-KW0A4gQZNgqx4h/exec",say2=m=>{note=m;drawMe()};
+const API="https://script.google.com/macros/s/AKfycbwSp1tCjBktbNpD9Nq1GoT4R9gqWBjAnhQs7VsSV_qrDBmMAX7iz-KW0A4gQZNgqx4h/exec",CID="679261843522-nggom4bic002odlj7es6mdqmhf1a3hhc.apps.googleusercontent.com",say2=m=>{note=m;drawMe()};
 let LOG={},ME=null,dirty=false,busy=false,timer=0,last=0,note="";
 try{LOG=JSON.parse(localStorage.getItem(KEY+"_log")||"{}")||{}}catch(e){LOG={}}
 try{ME=JSON.parse(localStorage.getItem(KEY+"_me")||"null")}catch(e){ME=null}
+if(ME&&!ME.key){ME=null;note="登入方式改成 Google 帳號了，請重新登入一次；這台裝置上的顏色都還在。"}
 const put2=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
 function flat(){const o={};MS.forEach(m=>o["s|"+m.k]={n:m.n});MY.forEach(m=>o["c|"+m.s+"|"+m.h]={n:m.n,w:m.w||"",d:m.d||""});for(const h in Z)o["z|"+h]={z:Z[h].z,w:Z[h].w};return o}
 function commit(){const o=flat(),now=Date.now();let ch=false;const mark=(k,v)=>{LOG[k]={t:Math.max(now,LOG[k]?LOG[k].t+1:0),v};ch=true};
@@ -319,25 +320,29 @@ const typing=()=>{const a=document.activeElement;return a&&a.tagName==="INPUT"&&
 // 收到雲端的資料：同一項以最後改的為準。正在打字就先等一下
 function receive(id,log){if(!ME||ME.id!==id)return;if(typing())return setTimeout(()=>receive(id,log),1500);let ch=false;for(const k in log)if(!LOG[k]||log[k].t>LOG[k].t){LOG[k]=log[k];ch=true}if(ch)apply()}
 const send=(o,keep)=>fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),keepalive:!!keep}).then(r=>r.json());
-async function push(open){if(!ME||!API)return false;if(busy){clearTimeout(timer);timer=setTimeout(push,1500);return false}busy=true;dirty=false;const id=ME.id;let ok=false;
- try{const r=await send({a:"sync",id,open:open===true?1:0,log:LOG});
+async function push(cred){if(!ME||!API)return false;if(busy){clearTimeout(timer);timer=setTimeout(push,1500);return false}busy=true;dirty=false;const id=ME.id;let ok=false;
+ try{const first=typeof cred==="string",r=await send(first?{a:"login",cred,log:LOG}:{a:"sync",key:ME.key,log:LOG});
   if(r.gone){ME=null;put2("_me",null);note="雲端那一份已經刪除，這台裝置先登出；顏色還留在這裡。"}
-  else if(r.ok){receive(id,r.log);last=Date.now();ok=true;if(open===true)note=r.isNew?"這個信箱第一次使用，已經幫你開一份新的。":"已經打開你的色表。";else if(note.startsWith("還沒"))note=""}
+  else if(r.ok){if(ME&&ME.id===id){ME.key=r.key;put2("_me",ME)}receive(id,r.log);last=Date.now();ok=true;if(first)note=r.isNew?"第一次登入，已經幫你開一份新的。":"已經打開你的色表。";else if(note.startsWith("還沒"))note=""}
+  else if(r.error==="key"||r.error==="login"){dirty=true;ME=null;put2("_me",null);note=r.error==="key"?"登入過期了，請重新登入；這台裝置上的顏色都還在。":"Google 沒有確認這次登入，請再試一次。"}
   else{dirty=true;note=r.error==="big"?"還沒存到雲端：這份色表太大了，請先刪掉一些。":r.error==="full"?"還沒存到雲端：雲端已經滿了。":"還沒存到雲端，等一下會再試。"}}
  catch(e){dirty=true;note="還沒存到雲端，連上網路後會再試。"}
  busy=false;drawMe();return ok}
-async function login(mail){mail=mail.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return say2("信箱格式不太對，再看一下。");
- const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("color-table:"+mail)),id=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
- ME={id,s:mail.replace(/^(.{1,2})[^@]*/,"$1***")};say2("正在打開…");if(await push(true)){if(ME)put2("_me",ME)}else{ME=null;drawMe()}}
+// Google 登入成功後會呼叫這裡，cred 是 Google 給的登入證明
+async function login(cred){let p;try{p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cred.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))))}catch(e){return say2("登入沒有成功，請再試一次。")}
+ ME={id:p.sub,s:String(p.email||"Google 帳號").replace(/^(.{1,2})[^@]*@/,"$1***@")};say2("正在打開…");if(!await push(cred)){ME=null;put2("_me",null);drawMe()}}
+// 在 LINE、FB 這類 App 裡面開，Google 會擋登入
+const UA=navigator.userAgent,INAPP=/ Line\/|FBAN|FBAV|Instagram|; wv\)/.test(UA),INLINE=/ Line\//.test(UA);let gs=0;
+function gready(){if(gs||!CID||INAPP)return;gs=1;const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:CID,callback:r=>login(r.credential)});gs=2;drawMe()};s.onerror=()=>{gs=3;say2("Google 登入按鈕載不出來，連上網路後請重新整理。")};document.head.appendChild(s)}
 async function logout(){if(dirty||busy){say2("正在存到雲端…");for(let j=0;busy&&j<40;j++)await new Promise(r=>setTimeout(r,250));if(dirty&&!await push())return say2("還沒存到雲端，連上網路後再登出，才不會漏掉。")}
  ME=null;put2("_me",null);LOG={};dirty=false;apply();say2("已登出。這台裝置回到原本的色表，雲端那一份還在。")}
-async function wipe(){try{const r=await send({a:"del",id:ME.id});if(!r.ok)throw 0;ME=null;put2("_me",null);say2("雲端那一份已經刪除，這台裝置上的還在。")}catch(e){say2("沒有刪成功，請再試一次。")}}
-function drawMe(){const m=$("me");if(!API){m.hidden=true;return}
+async function wipe(){try{const r=await send({a:"del",key:ME.key});if(!r.ok)throw 0;ME=null;put2("_me",null);say2("雲端那一份已經刪除，這台裝置上的還在。")}catch(e){say2("沒有刪成功，請再試一次。")}}
+function drawMe(){const m=$("me");if(!API||!CID){m.hidden=true;return}
  m.innerHTML=ME?`<span>已登入 <b>${esc(ME.s)}</b>，會自動同步</span><button data-me="now">立刻同步</button><button data-me="out">登出</button><button data-me="del">刪除雲端資料</button><small aria-live="polite">${esc(note)}</small>`
- :`<form><input type="email" id="em" autocomplete="email" placeholder="輸入信箱，換裝置也看得到" aria-label="信箱"><button class="p">開啟我的色表</button></form><small aria-live="polite">${esc(note||"不登入也能用，只是各裝置各記各的。不會寄信，雲端只存轉換過的代號，不存信箱；知道你信箱的人也能打開，請不要寫私人的事。")}</small>`}
-document.addEventListener("submit",e=>{e.preventDefault();if(e.target.closest("#me"))login($("em").value)});
-document.addEventListener("visibilitychange",()=>{if(!ME)return;if(document.hidden){if(dirty&&!busy)send({a:"sync",id:ME.id,log:LOG},true).catch(()=>{})}else if(dirty||Date.now()-last>15000)push()});
-addEventListener("online",()=>ME&&push());
+ :`${INAPP?`<span>想登入同步，請用 Chrome 或 Safari 打開這一頁。</span>${INLINE?`<a class="p" href="${location.pathname}?openExternalBrowser=1">用瀏覽器打開</a>`:""}`:`<div id="gb"></div>`}<small aria-live="polite">${esc(note||"不登入也能用，只是各裝置各記各的。登入後電腦、手機、平板都會同步；雲端只存轉換過的代號和配色，不存你的信箱。")} <a href="privacy.html" style="color:inherit">隱私說明</a></small>`;
+ if(!ME&&!INAPP){if(gs===2)google.accounts.id.renderButton($("gb"),{theme:"outline",size:"large",text:"signin_with",shape:"rectangular",locale:"zh_TW"});else gready()}}
+document.addEventListener("visibilitychange",()=>{if(!ME)return;if(document.hidden){if(dirty&&!busy)send({a:"sync",key:ME.key,log:LOG},true).catch(()=>{})}else if(dirty||Date.now()-last>15000)push()});
+addEventListener("online",()=>{if(gs===3){gs=0;note="";drawMe()}if(ME)push()});
 function draw(){
  $("sets").innerHTML=[...MS.map(m=>m.k),"mine",...Object.keys(SETS).filter(k=>k!=="mine"&&!ownSet(k))].filter(k=>k!=="other"&&(ownSet(k)||of(k).length)).map(k=>`<button class="sc" data-set="${k}" aria-pressed="${set===k}"><span class="bar">${of(k).map(c=>`<i style="background:${c.h}"></i>`).join("")}</span><span class="t"><span class="nm">${SETS[k][0]}</span><small>${of(k).length} 色</small></span></button>`).join("")+`<button class="sc new" id="newset">＋ 做一套新的</button>`;
  $("fu").innerHTML=`<b>用途</b><button data-u="" aria-pressed="${!use}">全部</button>`+USE.map(x=>`<button data-u="${x}" aria-pressed="${use===x}">${x}</button>`).join("");
